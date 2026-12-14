@@ -73,7 +73,7 @@ export default async function AdminDashboard() {
 
   const today = todayDateStr();
   const todayRecords = repairRecords.filter((r) => r.serviceDate === today);
-  const todayTotal = todayRecords.filter((r) => !r.cancelled).reduce((sum, r) => sum + r.cost, 0);
+  const todayPosTotal = todayRecords.filter((r) => !r.cancelled).reduce((sum, r) => sum + r.cost, 0);
   const pendingTickets = repairRecords.filter((r) => getRepairRecordStatus(r, agreements) === "pending").length;
 
   // Business Share (Net), today, all branches combined — same waterfall
@@ -127,6 +127,10 @@ export default async function AdminDashboard() {
   );
   const todayHomeServiceExpenses = homeServiceBusinessExpenses(expenses, (date) => date === today, visibleHomeServiceQueueBranchIds);
   const businessShareNetToday = posBusinessShareNetToday + todayHomeServiceSales.companyShare - todayHomeServiceExpenses;
+  // "Today's Total" combines POS/Walk-In with Home Service so it can't look
+  // like ₱0 while Business Share (Net) above it already shows sales — the
+  // same Home Service total this account's Business Share figure draws from.
+  const todayTotal = todayPosTotal + todayHomeServiceSales.totalAmount;
 
   const recent = [...requests].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)).slice(0, 6);
   const requestsAccess = canManageHomeServiceRequests(user);
