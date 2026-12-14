@@ -72,7 +72,10 @@ export default async function AdminDashboard() {
   const pendingWalkIns = walkIns.filter((r) => r.statusId === pendingVisitStatusId);
 
   const today = todayDateStr();
-  const todayRecords = repairRecords.filter((r) => r.serviceDate === today);
+  // Scoped to this account's own branch(es) — same scoping posSales uses
+  // below for the trend chart, so a branch-restricted admin's "Today's
+  // Repairs"/"Today's Total" can't include another branch's jobs.
+  const todayRecords = repairRecords.filter((r) => r.serviceDate === today && !isBranchHidden(user, r.branchId));
   const todayPosTotal = todayRecords.filter((r) => !r.cancelled).reduce((sum, r) => sum + r.cost, 0);
   const pendingTickets = repairRecords.filter((r) => getRepairRecordStatus(r, agreements) === "pending").length;
 
@@ -81,7 +84,10 @@ export default async function AdminDashboard() {
   // blended scale factor" approximation for a combined total) as Branch
   // Sales' own "All Branches — Combined" card, just pre-filtered to today
   // instead of a date range, so this can never disagree with that page.
-  const todayExpenses = expenses.filter((e) => e.expenseDate === today);
+  // Shop-wide (branchId null) expenses always count; a branch-tied one only
+  // counts when that branch is visible to this account — same "null or
+  // visible" rule homeServiceBusinessExpenses already applies below.
+  const todayExpenses = expenses.filter((e) => e.expenseDate === today && (e.branchId === null || !isBranchHidden(user, e.branchId)));
   const homeServiceQueueBranchIds = branches.filter((b) => b.homeServiceQueue !== null).map((b) => b.id);
   const netProfitExpenseTotal = todayExpenses.filter((e) => e.target === "owner_total_sales").reduce((s, e) => s + e.amount, 0);
   // Excludes an expense explicitly tied to a Home Service queue branch —
