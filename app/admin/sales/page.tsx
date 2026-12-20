@@ -266,6 +266,12 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
     const technicianNetAfterExpenses = technicians.reduce((s, t) => s + t.netAfterExpenses, 0);
     const remaining = technicians.reduce((s, t) => s + t.remainingNet, 0);
     const businessExpenses = amountFor(remainingExpenseRows, r.branchId);
+    // Same rows amountFor just summed, kept individually so the card can
+    // show what actually makes up "Business Expenses (Owner)" instead of
+    // only the total — sorted newest first, same as Sales > Expenses.
+    const businessExpenseRows = remainingExpenseRows
+      .filter((e) => e.branchId === null || e.branchId === r.branchId)
+      .sort((a, b) => (a.expenseDate < b.expenseDate ? 1 : a.expenseDate > b.expenseDate ? -1 : 0));
 
     // Courier Service for this branch (the branch the device is shipped to):
     // requests whose payment was confirmed in range, counted at the repair
@@ -297,6 +303,7 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
       technicianNetAfterExpenses,
       remaining,
       businessExpenses,
+      businessExpenseRows,
       businessShareNet: remaining - businessExpenses,
     };
   });
@@ -372,6 +379,12 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
     );
     const pickupDelivery = sumHomeServiceSales(pickupDeliveryTechnicians);
     const businessExpenses = homeServiceBusinessExpenses(expenses, inRange, [b.id]);
+    // Same rows homeServiceBusinessExpenses just summed, kept individually
+    // so the card can show what actually makes up "Business Expenses"
+    // instead of only the total — mirrors its own filter exactly.
+    const businessExpenseRows = expenses
+      .filter((e) => e.target === "owner_final_total_sales" && inRange(e.expenseDate) && e.branchId === b.id)
+      .sort((a, c) => (a.expenseDate < c.expenseDate ? 1 : a.expenseDate > c.expenseDate ? -1 : 0));
     return {
       branch: b,
       homeServiceTechnicians,
@@ -379,6 +392,7 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
       pickupDeliveryTechnicians,
       pickupDelivery,
       businessExpenses,
+      businessExpenseRows,
       businessShareNet: homeService.companyShare + pickupDelivery.companyShare - businessExpenses,
     };
   });
@@ -517,6 +531,14 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
                         <td className="py-2 pr-3 text-slate-600">− Business Expenses (Owner)</td>
                         <td className="py-2 pr-3 text-right text-red-700">−{peso(r.businessExpenses)}</td>
                       </tr>
+                      {r.businessExpenseRows.map((e) => (
+                        <tr key={e.id} className="border-b border-slate-100">
+                          <td className="py-1.5 pr-3 pl-5 text-xs text-slate-500">
+                            {e.description || "—"} <span className="text-slate-400">({e.expenseDate})</span>
+                          </td>
+                          <td className="py-1.5 pr-3 text-right text-xs text-red-600">−{peso(e.amount)}</td>
+                        </tr>
+                      ))}
                       <tr>
                         <td className="pt-2 pr-3 font-semibold text-slate-900">= Business Share (Net)</td>
                         <td className="pt-2 pr-3 text-right font-semibold text-blue-300">{peso(r.businessShareNet)}</td>
@@ -701,7 +723,8 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
           );
         })}
 
-        {queueHomeServiceCards.map(({ branch, homeServiceTechnicians, homeService, pickupDeliveryTechnicians, pickupDelivery, businessExpenses, businessShareNet }) => (
+        {queueHomeServiceCards.map(
+          ({ branch, homeServiceTechnicians, homeService, pickupDeliveryTechnicians, pickupDelivery, businessExpenses, businessExpenseRows, businessShareNet }) => (
           <div key={branch.id} className="card space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -743,6 +766,14 @@ export default async function BranchSalesPage({ searchParams }: { searchParams: 
                       <td className="py-2 pr-3 pl-5 text-slate-600">− Business Expenses</td>
                       <td className="py-2 pr-3 text-right text-red-700">−{peso(businessExpenses)}</td>
                     </tr>
+                    {businessExpenseRows.map((e) => (
+                      <tr key={e.id} className="border-b border-slate-100">
+                        <td className="py-1.5 pr-3 pl-8 text-xs text-slate-500">
+                          {e.description || "—"} <span className="text-slate-400">({e.expenseDate})</span>
+                        </td>
+                        <td className="py-1.5 pr-3 text-right text-xs text-red-600">−{peso(e.amount)}</td>
+                      </tr>
+                    ))}
                     <tr>
                       <td className="py-2 pr-3 pl-5 font-semibold text-slate-700">Business Share (Net)</td>
                       <td className="py-2 pr-3 text-right">
