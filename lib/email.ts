@@ -308,8 +308,8 @@ function escapeHtml(s: string) {
 // invitations are gone and this notice is now appended to every template
 // instead, to stop replies landing somewhere nobody will ever see them.
 const AUTO_EMAIL_FOOTER = `
-      <p style="font-size: 11px; color: #94a3b8; margin-top: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
-        Please note this is an auto generated e-mail. Please do NOT reply to this email.
+      <p style="font-size: 12px; color: #64748b; margin-top: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+        <strong>Please note this is an auto generated e-mail. Please do NOT reply to this email.</strong>
       </p>
 `;
 
