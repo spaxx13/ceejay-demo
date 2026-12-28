@@ -117,7 +117,8 @@ export async function sendRepairReceiptEmail(
         <strong>${escapeHtml(opts.reference)}</strong> (${escapeHtml(opts.deviceLabel || "your device")}, ${peso(total)}) is attached as a PDF —
         it includes the full pre- and post-repair checklist results and both signed copies.
       </p>
-      <p style="font-size: 13px; color: #64748b;">If anything looks off, just reply to this email or contact the branch you visited.</p>
+      <p style="font-size: 13px; color: #64748b;">If anything looks off, please contact the branch you visited.</p>
+      ${AUTO_EMAIL_FOOTER}
     </div>
   `;
 
@@ -283,6 +284,7 @@ export async function sendQuotationEmail(
         This is an estimate based on our standard price list. Final pricing will be confirmed by our technician before any repair work
         begins.
       </p>
+      ${AUTO_EMAIL_FOOTER}
     </div>
   `;
 
@@ -299,6 +301,17 @@ export async function sendQuotationEmail(
 function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+
+// Shown at the bottom of every outgoing email. FROM is a noreply inbox
+// nobody monitors, but several of these emails used to invite a reply (e.g.
+// "just reply to this email") — customers took that literally, so those
+// invitations are gone and this notice is now appended to every template
+// instead, to stop replies landing somewhere nobody will ever see them.
+const AUTO_EMAIL_FOOTER = `
+      <p style="font-size: 11px; color: #94a3b8; margin-top: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+        Please note this is an auto generated e-mail. Please do NOT reply to this email.
+      </p>
+`;
 
 // The public /quote page's price is never rendered on screen — this email
 // is the only place the customer ever sees the number, so it doubles as
@@ -368,6 +381,7 @@ export async function sendPublicQuoteEmail(
           ${ctaLabel}
         </a>
       </div>
+      ${AUTO_EMAIL_FOOTER}
     </div>
   `;
 
@@ -391,7 +405,7 @@ export async function sendLeadReplyEmail(to: string, opts: { customerName: strin
         <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8;">Ceejay Cellphone Repair Shop</p>
         <h2 style="margin: 4px 0 16px;">Hi ${escapeHtml(opts.customerName)},</h2>
         <p style="font-size: 14px; line-height: 1.5; white-space: pre-line;">${escapeHtml(opts.message)}</p>
-        <p style="font-size: 13px; color: #64748b;">If you have any questions, just reply to this email.</p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -412,6 +426,7 @@ export async function sendBroadcastEmail(to: string, opts: { subject: string; me
         <p style="font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8;">Ceejay Cellphone Repair Shop</p>
         <p style="font-size: 14px; line-height: 1.5; white-space: pre-line;">${escapeHtml(opts.message)}</p>
         ${photosHtml}
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -432,7 +447,8 @@ export async function sendAppointmentReminderEmail(to: string, opts: { customerN
           Hi ${escapeHtml(opts.customerName)}, this is a reminder that your home service appointment
           <strong>${escapeHtml(opts.reference)}</strong> is scheduled for <strong>${escapeHtml(opts.preferredDatetime)}</strong>.
         </p>
-        <p style="font-size: 13px; color: #64748b;">If you need to reschedule or have any questions, just reply to this email or contact the branch you visited.</p>
+        <p style="font-size: 13px; color: #64748b;">If you need to reschedule or have any questions, please contact the branch you visited.</p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -457,6 +473,7 @@ export async function sendWalkInOtpEmail(to: string, code: string) {
         <p style="font-size: 28px; font-weight: 700; letter-spacing: 4px; margin: 0 0 16px;">${code}</p>
         <p style="font-size: 14px; line-height: 1.5;">Enter this code to continue. This code expires in 10 minutes.</p>
         <p style="font-size: 13px; color: #64748b;">If you didn&apos;t request this, you can safely ignore this email.</p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -477,7 +494,8 @@ export async function sendCancellationEmail(to: string, opts: { customerName: st
           Hi ${escapeHtml(opts.customerName)}, your repair <strong>${escapeHtml(opts.reference)}</strong> has been cancelled.
           ${opts.reason ? `<br/><br/><strong>Reason:</strong> ${escapeHtml(opts.reason)}` : ""}
         </p>
-        <p style="font-size: 13px; color: #64748b;">If you have any questions, just reply to this email or contact the branch you visited.</p>
+        <p style="font-size: 13px; color: #64748b;">If you have any questions, please contact the branch you visited.</p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -523,7 +541,7 @@ export async function sendTrackingLinkEmail(
     },
     delivered: {
       heading: "Your device has been delivered",
-      body: "Our rider has handed your repaired device back to you. Thank you for choosing Ceejay Cellphone Repair Shop! If anything doesn't look right, reply to this email or contact the branch right away.",
+      body: "Our rider has handed your repaired device back to you. Thank you for choosing Ceejay Cellphone Repair Shop! If anything doesn't look right, please contact the branch right away.",
     },
   }[opts.stage];
   const heading = copy.heading;
@@ -546,6 +564,7 @@ export async function sendTrackingLinkEmail(
           </a>
         </p>
         <p style="font-size: 13px; color: #64748b;">Reference: <strong>${escapeHtml(opts.reference)}</strong></p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -613,6 +632,7 @@ export async function sendPickupDeliveryBookingConfirmedEmail(
             Track My Request
           </a>
         </p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -644,6 +664,7 @@ export async function sendTechnicianOnTheWayEmail(
           </a>
         </p>
         <p style="font-size: 13px; color: #64748b;">The map updates live while your technician is on the way. If the button doesn't work, open this link: ${opts.trackingUrl}</p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -678,6 +699,7 @@ export async function sendCourierBookingEmail(
         <ul style="font-size: 13px; line-height: 1.5; padding-left: 18px;">${opts.tips.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>
         <p style="font-size: 14px; line-height: 1.5; background: #e6effb; padding: 10px 12px; border-radius: 6px;"><strong>${escapeHtml(opts.trackingReminder)}</strong></p>
         <p style="font-size: 14px;"><a href="${SITE_URL}/courier-service/track?reference=${encodeURIComponent(opts.reference)}">${opts.selfBook ? "Track this request and enter your booking details" : "Track this request and enter your tracking number"}</a></p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
@@ -703,6 +725,7 @@ export async function sendCourierShippedEmail(
         </p>
         <p style="font-size: 14px; line-height: 1.5;">When your device arrives, please open the link below and tap <strong>Natanggap ko na ang device ko</strong> so we know it reached you.</p>
         <p style="font-size: 14px;"><a href="${SITE_URL}/courier-service/track?reference=${encodeURIComponent(opts.reference)}">View your request</a></p>
+        ${AUTO_EMAIL_FOOTER}
       </div>
     `,
   });
