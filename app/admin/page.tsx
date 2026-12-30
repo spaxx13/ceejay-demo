@@ -174,7 +174,14 @@ export default async function AdminDashboard() {
   const stats = [
     { label: "Today's Repairs", value: todayRecords.length, href: "/admin/pos" },
     { label: "Today's Total", value: `₱${todayTotal.toLocaleString()}`, href: "/admin/pos", salesGated: true },
-    { label: "Home Service Income (Today)", value: peso(todayHomeServiceSales.totalAmount), href: "/admin/sales", salesGated: true },
+    {
+      label: "Home Service Business Share (Net)",
+      value: peso(todayHomeServiceSales.companyShare - todayHomeServiceExpenses),
+      href: "/admin/sales",
+      positive: true,
+      businessShareGated: true,
+      salesGated: true,
+    },
     { label: "Business Share (Net)", value: peso(businessShareNetToday), href: "/admin/sales", positive: true, businessShareGated: true, salesGated: true },
     { label: "Pending Tickets", value: pendingTickets, href: "/admin/pos?status=pending", warn: pendingTickets > 0 },
     { label: "Home Service Requests", value: totalRequests, href: "/admin/requests", requestsGated: true },
